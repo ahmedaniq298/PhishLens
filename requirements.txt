@@ -1,0 +1,6 @@
+pytest
+Pillow
+opencv-python-headless
+pytesseract
+PyMuPDF
+beautifulsoup4
