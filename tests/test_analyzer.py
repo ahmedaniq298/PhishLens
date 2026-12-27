@@ -35,3 +35,59 @@ def test_empty_url():
 def test_malformed_url():
     result = analyze_url("http://")
     assert result["status"] == "INVALID"
+
+
+def test_non_standard_port():
+    result = analyze_url("https://example.com:8443")
+    assert "URL uses a non-standard port" in result["findings"]
+
+
+def test_default_https_port_is_not_flagged():
+    result = analyze_url("https://example.com:443")
+    assert "URL uses a non-standard port" not in result["findings"]
+
+
+def test_punycode_domain():
+    result = analyze_url("https://xn--e1afmkfd.example")
+    assert "Punycode domain detected" in result["findings"]
+
+
+def test_unicode_domain():
+    result = analyze_url("https://пример.example")
+    assert "Unicode characters in domain" in result["findings"]
+
+
+def test_shortener_subdomain():
+    result = analyze_url("https://subdomain.bit.ly")
+    assert "Known URL shortener" in result["findings"]
+
+
+def test_hyphen_alone_is_not_suspicious():
+    result = analyze_url("https://my-example.com")
+    assert "Hyphenated domain name" not in result["findings"]
+    assert result["status"] == "LOW RISK"
+
+
+def test_local_hostname():
+    result = analyze_url("http://printer.local")
+    assert "URL uses a local or reserved hostname" in result["findings"]
+
+
+def test_invalid_port():
+    result = analyze_url("https://example.com:99999")
+    assert result["status"] == "INVALID"
+
+
+def test_unsupported_scheme():
+    result = analyze_url("javascript:alert(1)")
+    assert result["status"] == "INVALID"
+
+
+def test_whitespace_in_url():
+    result = analyze_url("https://example.com/some page")
+    assert result["status"] == "INVALID"
+
+
+def test_url_credentials():
+    result = analyze_url("https://trusted.example@evil.example/login")
+    assert "URL contains an @ symbol" in result["findings"]

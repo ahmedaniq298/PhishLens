@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Request error — PhishLens</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="error-page">
+    <main class="error-card">
+        <a class="brand" href="/">
+            <span class="brand-mark">P</span>
+            <span>PhishLens</span>
+        </a>
+        <div class="eyebrow">REQUEST NOT COMPLETED</div>
+        <h1>{{ code }}</h1>
+        <p>{{ message }}</p>
+        <a class="primary-button link-button" href="/">Return to investigation</a>
+    </main>
+</body>
+</html>

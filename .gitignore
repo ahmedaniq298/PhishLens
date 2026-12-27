@@ -4,3 +4,11 @@ __pycache__/
 .env
 reports/
 .pytest_cache/
+
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+instance/
+*.log
+uploads/
