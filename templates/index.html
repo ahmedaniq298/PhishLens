@@ -82,24 +82,24 @@
                 <form method="POST" action="/" class="analysis-form"
                       enctype="multipart/form-data">
                     {{ form.hidden_tag() }}
-                    <input type="hidden" name="input_mode" id="input_mode" value="paste">
+                    <input type="hidden" name="input_mode" id="input_mode" value="{{ active_mode }}">
 
                     <div class="input-mode-switch" role="group" aria-label="Email input method">
-                        <button type="button" class="mode-button active"
-                                data-input-mode="paste" aria-pressed="true">
+                        <button type="button" class="mode-button{% if active_mode == 'paste' %} active{% endif %}"
+                                data-input-mode="paste" aria-pressed="{{ 'true' if active_mode == 'paste' else 'false' }}">
                             Paste Email
                         </button>
-                        <button type="button" class="mode-button"
-                                data-input-mode="eml" aria-pressed="false">
-                            Upload .eml
+                        <button type="button" class="mode-button{% if active_mode == 'eml' %} active{% endif %}"
+                                data-input-mode="eml" aria-pressed="{{ 'true' if active_mode == 'eml' else 'false' }}">
+                            Upload Email File
                         </button>
-                        <button type="button" class="mode-button"
-                                data-input-mode="screenshot" aria-pressed="false">
+                        <button type="button" class="mode-button{% if active_mode == 'screenshot' %} active{% endif %}"
+                                data-input-mode="screenshot" aria-pressed="{{ 'true' if active_mode == 'screenshot' else 'false' }}">
                             Upload Screenshot
                         </button>
                     </div>
 
-                    <div class="input-panel" data-input-panel="paste">
+                    <div class="input-panel" data-input-panel="paste" {% if active_mode != 'paste' %}hidden{% endif %}>
                         <label for="email_text">Email text</label>
                         {{ form.email_text(
                             id="email_text",
@@ -111,28 +111,134 @@
                             <p class="field-error">{{ error }}</p>
                         {% endfor %}
                         <p class="quiet-text">Paste the complete message, including sender and subject when available.</p>
+                        <div class="input-footer">
+                            <span>Ready to analyze</span>
+                            <button class="primary-button" type="submit">
+                                Analyze email <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="input-panel" data-input-panel="eml" hidden>
-                        <label for="email_file">Original email file (.eml)</label>
-                        <input class="file-input" type="file" id="email_file"
-                               name="email_file" accept=".eml,message/rfc822">
-                        <p class="quiet-text">The original message is parsed locally. Attachment contents are not opened or executed.</p>
+                    <div class="input-panel" data-input-panel="eml" {% if active_mode != 'eml' %}hidden{% endif %}>
+                        <div class="eml-intro">
+                            <span class="eyebrow">ORIGINAL EMAIL INVESTIGATION</span>
+                            <h3>Upload an EML file</h3>
+                            <p>
+                                An EML file is an email saved in its original message format.
+                                It can preserve sender details, message headers and other
+                                information that may help PhishLens investigate suspicious emails.
+                            </p>
+                        </div>
+
+                        <div class="eml-upload-card">
+                            <label for="email_file">Choose your email file (.eml or .pdf)</label>
+                            <input class="file-input" type="file" id="email_file"
+                                   name="email_file" accept=".eml,.pdf,message/rfc822,application/pdf">
+                            <p class="quiet-text">
+                                Select an original .eml file or a PDF saved from your email. Maximum file size: 5 MB.
+                            </p>
+                            <div class="input-footer">
+                                <button class="primary-button" type="submit">
+                                    Analyze email <span aria-hidden="true">→</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="eml-help">
+                            <p class="eml-guide-intro">
+                                Not sure how to get an EML file? We'll guide you through it.
+                            </p>
+                            <button type="button" class="eml-help-open" id="eml-help-open">
+                                Where can I find and download an EML file? <span>→</span>
+                            </button>
+                        </div>
+
+                        <div class="eml-safety-note">
+                            <strong>Privacy and safety</strong>
+                            <p>
+                                PhishLens processes the uploaded message locally.
+                                It does not open or execute email attachments.
+                                Never open suspicious attachments just to investigate an email.
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="input-panel" data-input-panel="screenshot" hidden>
+
+                    <div class="eml-modal" id="eml-help-modal" hidden>
+                        <div class="eml-modal-backdrop" data-eml-close></div>
+                        <section class="eml-modal-dialog" role="dialog" aria-modal="true"
+                                 aria-labelledby="eml-modal-title">
+                            <button type="button" class="eml-modal-close"
+                                    aria-label="Close guide" data-eml-close>×</button>
+
+                            <div id="eml-welcome" class="eml-guide-view">
+                                <div class="eml-welcome-art" aria-hidden="true">✉</div>
+                                <p class="eml-eyebrow">PHISHLENS · YOUR EML GUIDE</p>
+                                <h2 id="eml-modal-title">Welcome! Let's find your EML file.</h2>
+                                <p class="eml-guide-lead">
+                                    Don't worry if this is your first time. Choose your email
+                                    provider and we'll show you exactly where to go.
+                                </p>
+                                <h3>Which email service do you use?</h3>
+                                <div class="eml-provider-grid">
+                                    <button type="button" class="eml-choice" data-provider="gmail">
+                                        <span class="eml-provider-mark gmail-mark">G</span>
+                                        <span><strong>Gmail</strong><small>Google Mail</small></span>
+                                        <span class="eml-choice-arrow">›</span>
+                                    </button>
+                                    <button type="button" class="eml-choice" data-provider="outlook">
+                                        <span class="eml-provider-mark outlook-mark">O</span>
+                                        <span><strong>Outlook</strong><small>Microsoft Mail</small></span>
+                                        <span class="eml-choice-arrow">›</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="eml-device" class="eml-guide-view" hidden>
+                                <button type="button" class="eml-back" data-eml-back="welcome">← Email providers</button>
+                                <p class="eml-eyebrow">OPTIONAL · MANUAL DEVICE SELECTION</p>
+                                <h2 id="eml-device-title">Where do you use your email?</h2>
+                                <p class="eml-guide-lead">The instructions and screens are different on phones and computers.</p>
+                                <div class="eml-device-grid">
+                                    <button type="button" class="eml-device-choice" data-device="phone">
+                                        <span class="eml-device-art" aria-hidden="true">📱</span>
+                                        <strong>Phone</strong>
+                                        <small>Android or iPhone</small>
+                                    </button>
+                                    <button type="button" class="eml-device-choice" data-device="computer">
+                                        <span class="eml-device-art" aria-hidden="true">💻</span>
+                                        <strong>PC / Laptop</strong>
+                                        <small>Windows, Mac or Linux</small>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="eml-tutorial" class="eml-guide-view" hidden>
+                                <button type="button" class="eml-back" data-eml-back="device">← Change device</button>
+                                <p class="eml-eyebrow">STEP 3 · FOLLOW THE GUIDE</p>
+                                <h2 id="eml-tutorial-title">Download your email</h2>
+                                <p class="eml-guide-lead" id="eml-tutorial-intro"></p>
+                                <div id="eml-tutorial-steps" class="eml-steps"></div>
+                                <div id="eml-tutorial-note" class="eml-guide-note"></div>
+                                <button type="button" class="eml-guide-done" data-eml-close>
+                                    Got it! Back to upload
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="input-panel" data-input-panel="screenshot" {% if active_mode != 'screenshot' %}hidden{% endif %}>
                         <label for="screenshot_file">Email screenshot</label>
                         <input class="file-input" type="file" id="screenshot_file"
                                name="screenshot_file"
                                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
                         <p class="quiet-text">Text is extracted locally using OCR. Clear screenshots produce better results.</p>
-                    </div>
-
-                    <div class="input-footer">
-                        <span>Maximum upload size: 5 MB</span>
-                        <button class="primary-button" type="submit">
-                            Analyze email <span aria-hidden="true">→</span>
-                        </button>
+                        <div class="input-footer">
+                            <span>Maximum upload size: 5 MB</span>
+                            <button class="primary-button" type="submit">
+                                Analyze email <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
 
@@ -141,7 +247,7 @@
                 {% endif %}
 
                 {% if result %}
-                <section class="results-section" aria-live="polite">
+                <section class="results-section" id="analysis-results" aria-live="polite">
                     <div class="section-heading">
                         <div>
                             <div class="eyebrow">ANALYSIS COMPLETE</div>

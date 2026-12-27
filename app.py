@@ -1,4 +1,5 @@
 import os
+import pymupdf
 from datetime import timedelta
 from pathlib import Path
 
@@ -88,14 +89,48 @@ def analyze_uploaded_input(mode, form):
         if not uploaded or not uploaded.filename:
             raise ValueError("Choose an .eml file to upload.")
 
-        if Path(uploaded.filename).suffix.lower() != ".eml":
-            raise ValueError("Only .eml email files are supported.")
+        extension = Path(uploaded.filename).suffix.lower()
+        if extension not in {".eml", ".pdf"}:
+            raise ValueError("Only .eml and .pdf email files are supported.")
 
-        raw_email = uploaded.read()
-        if not raw_email:
-            raise ValueError("The selected .eml file is empty.")
+        file_bytes = uploaded.read()
+        if not file_bytes:
+            raise ValueError("The selected email file is empty.")
 
-        return analyze_email(raw_email), "Uploaded .eml file"
+        if extension == ".eml":
+            return analyze_email(file_bytes), "Uploaded .eml file"
+
+        try:
+            with pymupdf.open(stream=file_bytes, filetype="pdf") as document:
+                if document.is_encrypted:
+                    raise ValueError("Password-protected PDFs are not supported.")
+                if document.page_count > 50:
+                    raise ValueError("PDFs with more than 50 pages are not supported.")
+
+                extracted_text = "\n".join(
+                    page.get_text("text") for page in document
+                ).strip()
+        except ValueError:
+            raise
+        except Exception as exc:
+            raise ValueError("The selected PDF is invalid or could not be read.") from exc
+
+        if not extracted_text:
+            raise ValueError(
+                "No selectable text was found in this PDF. "
+                "Try uploading an email screenshot instead."
+            )
+
+        result = analyze_email(extracted_text[:100000])
+        result["limitations"].append(
+            "PDF analysis uses extracted visible text. Original email headers, "
+            "sender authentication (SPF/DKIM/DMARC), and hidden link destinations "
+            "are not reliably preserved in a PDF."
+        )
+        result["limitations"].append(
+            "PDF attachments and embedded files are not opened or analyzed."
+        )
+        return result, "Uploaded PDF (text extraction)"
 
     if mode == "screenshot":
         uploaded = request.files.get("screenshot_file")
@@ -128,10 +163,13 @@ def index():
     result = None
     error = None
     source_label = None
+    active_mode = "paste"
 
     if request.method == "POST":
+        submitted_mode = request.form.get("input_mode", "paste")
+        active_mode = submitted_mode if submitted_mode in {"paste", "eml", "screenshot"} else "paste"
         if form.validate_on_submit():
-            mode = request.form.get("input_mode", "paste")
+            mode = active_mode
             try:
                 result, source_label = analyze_uploaded_input(mode, form)
                 app.logger.info(
@@ -156,6 +194,7 @@ def index():
         result=result,
         error=error,
         source_label=source_label,
+        active_mode=active_mode,
     )
 
 

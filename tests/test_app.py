@@ -19,6 +19,7 @@ def client():
         WTF_CSRF_ENABLED=False,
         RATELIMIT_ENABLED=False,
     )
+    app_module.limiter.enabled = False
     with app_module.app.test_client() as test_client:
         yield test_client
 
@@ -27,7 +28,7 @@ def test_home_page_loads(client):
     response = client.get("/")
     assert response.status_code == 200
     assert b"Paste Email" in response.data
-    assert b"Upload .eml" in response.data
+    assert b"Upload Email File" in response.data
     assert b"Upload Screenshot" in response.data
 
 
@@ -87,7 +88,7 @@ def test_eml_upload_rejects_wrong_extension(client):
         content_type="multipart/form-data",
     )
     assert response.status_code == 200
-    assert b"Only .eml email files are supported." in response.data
+    assert b"Only .eml and .pdf email files are supported." in response.data
 
 
 def test_screenshot_upload_uses_local_ocr(client, monkeypatch):
@@ -159,3 +160,76 @@ def test_image_analyzer_rejects_empty_input():
 
     with pytest.raises(ValueError, match="empty"):
         extract_text_from_image(b"")
+
+
+def make_test_pdf(text="From: sender@example.com\\nTo: user@example.net\\nSubject: PDF test\\n\\nHello from a PDF email."):
+    import pymupdf
+
+    document = pymupdf.open()
+    page = document.new_page()
+    page.insert_text((72, 72), text)
+    data = document.tobytes()
+    document.close()
+    return data
+
+
+def test_pdf_upload_analysis(client):
+    pdf_bytes = make_test_pdf()
+    response = client.post(
+        "/",
+        data={
+            "input_mode": "eml",
+            "email_file": (BytesIO(pdf_bytes), "message.pdf"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert b"Investigation results" in response.data
+    assert b"Uploaded PDF" in response.data
+    assert b"Original email headers" in response.data
+
+
+def test_pdf_upload_rejects_invalid_pdf(client):
+    response = client.post(
+        "/",
+        data={
+            "input_mode": "eml",
+            "email_file": (BytesIO(b"not a PDF"), "message.pdf"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert b"PDF is invalid" in response.data
+
+
+def test_pdf_upload_rejects_wrong_extension(client):
+    response = client.post(
+        "/",
+        data={
+            "input_mode": "eml",
+            "email_file": (BytesIO(b"not an email"), "message.txt"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert b"Only .eml and .pdf" in response.data
+
+
+def test_pdf_upload_rejects_image_only_pdf(client):
+    import pymupdf
+
+    document = pymupdf.open()
+    document.new_page()
+    pdf_bytes = document.tobytes()
+    document.close()
+
+    response = client.post(
+        "/",
+        data={
+            "input_mode": "eml",
+            "email_file": (BytesIO(pdf_bytes), "scanned-email.pdf"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert b"No selectable text was found" in response.data

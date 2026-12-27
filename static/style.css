@@ -346,7 +346,7 @@ a { color: inherit; text-decoration: none; }
 .check-list li, .finding-list li { padding: 4px 0; }
 .quiet-panel { background: var(--surface-soft); box-shadow: none; }
 
-.results-section { margin-top: 35px; }
+.results-section { margin-top: 22px; scroll-margin-top: 22px; }
 .results-section > .section-heading { margin-bottom: 14px; }
 
 .result-summary {
@@ -490,4 +490,447 @@ a { color: inherit; text-decoration: none; }
 .mode-button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+/* EML upload guidance */
+.eml-intro {
+    margin-bottom: 17px;
+}
+
+.eml-intro h3 {
+    margin: 5px 0;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.eml-intro p,
+.eml-guide-intro {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.eml-intro p { margin: 0; }
+
+.eml-upload-card {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-soft);
+}
+
+.eml-upload-card label {
+    margin-bottom: 8px;
+}
+
+.eml-upload-card .file-input {
+    margin-bottom: 5px;
+    background: var(--surface);
+}
+
+.eml-help {
+    margin-top: 15px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.eml-help > summary,
+.eml-provider > summary {
+    padding: 13px 15px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.eml-help > summary:hover,
+.eml-provider > summary:hover {
+    background: var(--accent-soft);
+}
+
+.eml-guide-intro {
+    margin: 0;
+    padding: 0 15px 12px;
+}
+
+.eml-provider {
+    margin: 0 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-soft);
+}
+
+.eml-provider > summary {
+    padding: 11px 12px;
+}
+
+.eml-provider ol {
+    margin: 0;
+    padding: 0 18px 10px 36px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.eml-provider li { padding: 3px 0; }
+.eml-provider strong { color: var(--text); }
+
+.eml-provider .quiet-text {
+    padding: 0 12px 12px;
+    margin: 0;
+    line-height: 1.65;
+}
+
+.eml-menu-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 0 12px 13px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.eml-menu-path span {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.eml-safety-note {
+    margin-top: 14px;
+    padding: 13px 15px;
+    border-left: 3px solid var(--success);
+    border-radius: 4px;
+    background: var(--surface-soft);
+}
+
+.eml-safety-note strong {
+    font-size: 12px;
+}
+
+.eml-safety-note p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.eml-help summary:focus-visible,
+.eml-provider summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* EML help modal */
+.eml-help { margin: 1rem 0; }
+.eml-help-open {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .65rem .95rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: filter .15s, transform .15s;
+}
+.eml-help-open span { color: white; }
+.eml-help-open:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+.eml-guide-done {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .85rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.eml-guide-done:hover { filter: brightness(1.1); }
+
+.eml-modal[hidden], .eml-guide-view[hidden] { display: none !important; }
+.eml-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+}
+.eml-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 9, 20, .76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.eml-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(720px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: clamp(1.2rem, 4vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 25px 90px rgba(0,0,0,.45);
+}
+body.eml-modal-open { overflow: hidden; }
+.eml-modal-close {
+    position: sticky;
+    float: right;
+    top: 0;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+.eml-welcome-art {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
+    background: var(--surface);
+    font-size: 2rem;
+}
+.eml-eyebrow {
+    margin: 1rem 0 .4rem;
+    color: var(--accent);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.eml-guide-view h2 { margin: .35rem 0 .6rem; font-size: clamp(1.45rem, 4vw, 2rem); }
+.eml-guide-view h3 { margin: 1.3rem 0 .8rem; }
+.eml-guide-lead { color: var(--muted); line-height: 1.65; }
+.eml-provider-grid, .eml-device-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.eml-choice, .eml-device-choice {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    min-width: 0;
+    padding: .9rem;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color .15s, transform .15s;
+}
+.eml-choice:hover, .eml-device-choice:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+.eml-choice strong, .eml-choice small, .eml-device-choice strong, .eml-device-choice small {
+    display: block;
+}
+.eml-choice small, .eml-device-choice small { margin-top: .2rem; color: var(--muted); font-size: .76rem; }
+.eml-provider-mark {
+    display: grid;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--surface);
+    font-weight: 900;
+}
+.gmail-mark {
+    color: #d93025;
+    background: rgba(234, 67, 53, .10);
+    font-size: 1.35rem;
+}
+.outlook-mark {
+    color: #1683d8;
+    background: rgba(22, 131, 216, .11);
+    font-size: 1.35rem;
+}
+.eml-choice[data-provider="gmail"] { border-color: rgba(234, 67, 53, .25); }
+.eml-choice[data-provider="outlook"] { border-color: rgba(22, 131, 216, .25); }
+.eml-choice[data-provider="gmail"]:hover { border-color: #ea4335; }
+.eml-choice[data-provider="outlook"]:hover { border-color: #1683d8; }
+.eml-choice-arrow { margin-left: auto; font-size: 1.4rem; color: var(--muted); }
+.eml-device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.eml-device-choice { flex-direction: column; align-items: flex-start; padding: 1.3rem; }
+.eml-device-art { font-size: 2.5rem; margin-bottom: .4rem; }
+.eml-back { border: 0; padding: .3rem 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; }
+.eml-steps { display: grid; gap: .9rem; margin-top: 1.2rem; }
+.eml-step {
+    display: grid;
+    grid-template-columns: 30px minmax(135px, .8fr) 1.2fr;
+    align-items: center;
+    gap: .85rem;
+    padding: .9rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+.eml-step-number {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-weight: 800;
+}
+.eml-step-visual {
+    display: grid;
+    min-height: 100px;
+    place-items: center;
+    padding: .5rem;
+    border-radius: 10px;
+    background: var(--surface);
+}
+.eml-mock-window {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #263247;
+    font-size: .65rem;
+}
+.eml-mock-window.phone-window { width: 76%; }
+.eml-mock-top { padding: 7px; background: #e6ebf3; font-weight: 800; }
+.eml-mock-content { padding: 9px; }
+.eml-mock-line { height: 6px; width: 90%; margin-bottom: 6px; border-radius: 5px; background: #cbd5e1; }
+.eml-mock-line.short { width: 60%; }
+.eml-mock-action {
+    margin-top: 9px;
+    padding: 7px;
+    border: 1px solid #6576dc;
+    border-radius: 5px;
+    background: #eef0ff;
+    color: #3546a5;
+    font-weight: 800;
+}
+.eml-step-copy h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.eml-step-copy p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.eml-guide-note {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    line-height: 1.6;
+}
+.eml-guide-done { width: 100%; margin-top: 1rem; }
+.eml-modal button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 600px) {
+    .eml-modal { padding: .4rem; }
+    .eml-modal-dialog { max-height: 95vh; padding: 1rem; border-radius: 16px; }
+    .eml-provider-grid { grid-template-columns: 1fr; }
+    .eml-choice { padding: .7rem; }
+    .eml-step { grid-template-columns: 28px 1fr; }
+    .eml-step-visual { grid-column: 2; grid-row: 1; min-height: 85px; }
+    .eml-step-copy { grid-column: 2; }
+}
+
+
+/* PhishLens Gmail tutorial screenshots */
+.eml-guide-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 520px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--surface, #f4f5f7);
+}
+
+.eml-step-visual:has(.eml-guide-image) {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface, #f4f5f7);
+}
+
+.eml-step:has(.eml-guide-image) .eml-step-visual {
+    min-width: 0;
+}
+
+/* Larger Gmail desktop tutorial screenshots */
+@media (min-width: 701px) {
+    .eml-steps:has(.eml-guide-image) .eml-step {
+        grid-template-columns: 30px minmax(150px, .55fr) minmax(0, 1.8fr);
+    }
+
+    .eml-step:has(.eml-guide-image) .eml-guide-image {
+        max-height: none;
+    }
+}
+
+/* Gmail PC: widen the guide and show screenshots across each step. */
+@media (min-width: 701px) {
+    .eml-modal-dialog:has(.desktop-guide-visual) {
+        width: min(1200px, 100%);
+    }
+
+    .eml-step:has(.desktop-guide-visual) {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .eml-step:has(.desktop-guide-visual) .eml-step-number {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .eml-step:has(.desktop-guide-visual) .eml-step-copy {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .eml-step:has(.desktop-guide-visual) .desktop-guide-visual {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: block;
+        width: 100%;
+        min-height: 0;
+        padding: 8px;
+    }
+
+    .desktop-guide-visual .eml-guide-image {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+    }
 }
