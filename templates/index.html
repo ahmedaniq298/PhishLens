@@ -128,10 +128,6 @@
                         <p class="quiet-text">Text is extracted locally using OCR. Clear screenshots produce better results.</p>
                     </div>
 
-                    {% for error in form.sender_email.errors %}
-                        <p class="field-error">{{ error }}</p>
-                    {% endfor %}
-
                     <div class="input-footer">
                         <span>Maximum upload size: 5 MB</span>
                         <button class="primary-button" type="submit">
@@ -187,51 +183,6 @@
                             <dd>{{ result.reply_to or "Not available" }}</dd>
                         </dl>
                     </div>
-
-                    {% if not result.sender and not result.provided_sender %}
-                    <form method="POST" action="/" class="analysis-form sender-followup">
-                        {{ form.hidden_tag() }}
-                        <input type="hidden" name="email_text"
-                               value="{{ form.email_text.data }}">
-                        <label for="sender_email">
-                            Sender email address
-                        </label>
-                        <p class="quiet-text">
-                            We couldn't extract the sender from the copied email.
-                            Enter the sender address shown in the original email
-                            to perform additional domain comparisons.
-                        </p>
-                        {{ form.sender_email(
-                            id="sender_email",
-                            type="text",
-                            inputmode="email",
-                            autocomplete="email",
-                            class="email-input",
-                            placeholder="example@domain.com or <example@domain.com>",
-                            required=True
-                        ) }}
-                        {% for error in form.sender_email.errors %}
-                            <p class="field-error">{{ error }}</p>
-                        {% endfor %}
-                        <p class="quiet-text">
-                            This address is user-provided, not verified sender metadata.
-                        </p>
-                        <div class="input-footer">
-                            <span>Additional heuristic checks</span>
-                            <button class="primary-button" type="submit">
-                                Continue analysis →
-                            </button>
-                        </div>
-                    </form>
-                    {% elif result.provided_sender %}
-                    <div class="details-panel">
-                        <h3>Manually provided sender</h3>
-                        <p>{{ result.provided_sender }}</p>
-                        <p class="quiet-text">
-                            User-provided information; not independently verified.
-                        </p>
-                    </div>
-                    {% endif %}
 
                     <div class="details-panel">
                         <h3>Security findings</h3>

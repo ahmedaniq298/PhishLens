@@ -7,8 +7,8 @@ from flask import Flask, render_template, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf import CSRFProtect, FlaskForm
-from wtforms import StringField, SubmitField, TextAreaField
-from wtforms.validators import Length, Optional, Regexp
+from wtforms import SubmitField, TextAreaField
+from wtforms.validators import Length, Optional
 
 from phishlens.email_analyzer import analyze_email
 from phishlens.image_analyzer import extract_text_from_image
@@ -48,17 +48,6 @@ class EmailForm(FlaskForm):
         "Email content",
         validators=[Optional(), Length(max=100000)],
     )
-    sender_email = StringField(
-        "Sender email address",
-        validators=[
-            Optional(),
-            Length(max=254),
-            Regexp(
-                r"^(?:[^@<>\s]+@[^@<>\s]+\.[^@<>\s]+|<[^@<>\s]+@[^@<>\s]+\.[^@<>\s]+>)$",
-                message="Enter a valid sender email address.",
-            ),
-        ],
-    )
     submit = SubmitField("Analyze email")
 
 
@@ -88,13 +77,11 @@ def security_headers(response):
 
 def analyze_uploaded_input(mode, form):
     """Validate and analyze one selected input source."""
-    sender = form.sender_email.data or None
-
     if mode == "paste":
         content = (form.email_text.data or "").strip()
         if not content:
             raise ValueError("Paste an email before starting analysis.")
-        return analyze_email(content, provided_sender=sender), "Pasted email"
+        return analyze_email(content), "Pasted email"
 
     if mode == "eml":
         uploaded = request.files.get("email_file")
@@ -108,7 +95,7 @@ def analyze_uploaded_input(mode, form):
         if not raw_email:
             raise ValueError("The selected .eml file is empty.")
 
-        return analyze_email(raw_email, provided_sender=sender), "Uploaded .eml file"
+        return analyze_email(raw_email), "Uploaded .eml file"
 
     if mode == "screenshot":
         uploaded = request.files.get("screenshot_file")
@@ -123,7 +110,7 @@ def analyze_uploaded_input(mode, form):
 
         image_bytes = uploaded.read()
         extracted_text = extract_text_from_image(image_bytes)
-        result = analyze_email(extracted_text, provided_sender=sender)
+        result = analyze_email(extracted_text)
         result["limitations"].append(
             "Screenshot analysis uses OCR. Original email headers, "
             "authentication results and hidden link destinations may not "
